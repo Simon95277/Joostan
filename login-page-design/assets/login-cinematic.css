@@ -1,0 +1,505 @@
+/* Galactic Ascent cinematic login. Frontend-only: preserves existing auth form and requests. */
+.auth-page {
+  position: relative;
+  min-height: 100vh;
+  overflow: hidden;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(24px, 5vw, 72px);
+  background:
+    linear-gradient(90deg, rgba(2,8,23,.54), rgba(2,8,23,.24) 46%, rgba(2,8,23,.58)),
+    linear-gradient(180deg, rgba(2,6,23,.08), rgba(2,6,23,.34)),
+    url("/assets/galactic-nebula-bg.png") center center / cover no-repeat,
+    #020817;
+}
+
+.auth-page > .starfield {
+  display: none;
+}
+
+.ga-scene,
+.ga-nebula {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.ga-scene {
+  z-index: 1;
+  overflow: hidden;
+}
+
+.ga-nebula {
+  inset: -20%;
+  background:
+    radial-gradient(circle at 20% 74%, rgba(37, 99, 235, .1), transparent 28%),
+    radial-gradient(circle at 78% 30%, rgba(14, 165, 233, .08), transparent 30%);
+  filter: blur(10px);
+  opacity: .56;
+}
+
+.ga-battle-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+}
+
+.ga-carrier-image,
+.ga-dreadnaught-image {
+  position: absolute;
+  height: auto;
+  object-fit: contain;
+  pointer-events: none;
+  user-select: none;
+}
+
+.ga-carrier-image {
+  top: clamp(80px, 11vh, 128px);
+  left: clamp(52px, 7vw, 132px);
+  width: clamp(230px, 25vw, 410px);
+  opacity: .82;
+  transform: rotate(12deg) scaleX(-1);
+  filter: drop-shadow(0 0 26px rgba(56,189,248,.34)) drop-shadow(0 16px 24px rgba(0,0,0,.46)) saturate(1.08) contrast(1.08);
+  animation: gaCarrierDrift 11s ease-in-out infinite;
+}
+
+.ga-dreadnaught-image {
+  right: clamp(34px, 5vw, 88px);
+  bottom: clamp(18px, 4vh, 54px);
+  width: clamp(270px, 30vw, 500px);
+  opacity: .9;
+  transform: scaleX(-1) rotate(-60deg);
+  filter: drop-shadow(0 0 34px rgba(96,165,250,.36)) drop-shadow(0 18px 28px rgba(0,0,0,.5)) saturate(1.1) contrast(1.1);
+  animation: gaDreadnaughtDrift 12s ease-in-out infinite;
+}
+
+.ga-laser {
+  --ga-laser-angle: 24deg;
+  position: absolute;
+  right: clamp(240px, 27vw, 455px);
+  bottom: clamp(170px, 22vh, 245px);
+  width: clamp(420px, 55vw, 920px);
+  height: 3px;
+  border-radius: 999px;
+  transform-origin: right center;
+  transform: rotate(var(--ga-laser-angle));
+  background: linear-gradient(90deg, transparent, rgba(34,211,238,.92) 28%, rgba(255,255,255,.92) 50%, rgba(239,68,68,.92) 72%, transparent);
+  box-shadow: 0 0 12px rgba(34,211,238,.75), 0 0 22px rgba(239,68,68,.32);
+  opacity: 0;
+  animation: gaLaserPulse 2.8s ease-in-out infinite;
+}
+
+.ga-laser-2 {
+  --ga-laser-angle: 28deg;
+  bottom: clamp(188px, 24vh, 270px);
+  animation-delay: .34s;
+  opacity: 0;
+}
+
+.ga-laser-3 {
+  --ga-laser-angle: 20deg;
+  bottom: clamp(150px, 20vh, 225px);
+  animation-delay: .72s;
+  height: 2px;
+}
+
+.ga-drone {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  left: clamp(270px, 28vw, 505px);
+  top: clamp(145px, 18vh, 210px);
+  background: #dbeafe;
+  box-shadow: 0 0 10px rgba(147,197,253,.95), 0 0 18px rgba(34,211,238,.65);
+  opacity: 0;
+  animation: gaDroneLaunch 4.8s cubic-bezier(.35,.02,.22,1) infinite;
+}
+
+.ga-drone::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  right: 6px;
+  width: 32px;
+  height: 1px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, rgba(96,165,250,.74));
+}
+
+.ga-drone-2 {
+  animation-delay: .62s;
+  top: clamp(166px, 20vh, 234px);
+}
+
+.ga-drone-3 {
+  animation-delay: 1.18s;
+  left: clamp(246px, 26vw, 475px);
+  top: clamp(130px, 16vh, 190px);
+}
+
+.ga-drone-4 {
+  animation-delay: 1.86s;
+  left: clamp(300px, 31vw, 545px);
+  top: clamp(185px, 23vh, 260px);
+}
+
+.ga-star-layer,
+.ga-star-layer::before,
+.ga-star-layer::after {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 2px;
+  height: 2px;
+  border-radius: 50%;
+  content: "";
+  pointer-events: none;
+}
+
+.ga-star-layer {
+  background: #fff;
+  z-index: 1;
+  opacity: 1;
+  mix-blend-mode: screen;
+  filter: drop-shadow(0 0 4px rgba(191,219,254,.82));
+  animation: gaStarDriftA 42s linear infinite;
+  box-shadow:
+    44px 61px 0 0 #fff, 117px 203px 0 0 rgba(191,219,254,.8), 226px 88px 0 1px rgba(255,255,255,.7),
+    354px 261px 0 0 rgba(125,211,252,.72), 489px 36px 0 0 rgba(255,255,255,.9), 618px 177px 0 1px rgba(147,197,253,.85),
+    742px 322px 0 0 rgba(255,255,255,.7), 893px 73px 0 0 rgba(186,230,253,.76), 1017px 241px 0 1px rgba(255,255,255,.82),
+    91px 431px 0 0 rgba(125,211,252,.64), 271px 524px 0 1px rgba(255,255,255,.72), 412px 398px 0 0 rgba(191,219,254,.68),
+    581px 515px 0 0 rgba(255,255,255,.82), 776px 472px 0 1px rgba(147,197,253,.72), 936px 548px 0 0 rgba(255,255,255,.7),
+    1092px 418px 0 0 rgba(125,211,252,.74), 1248px 94px 0 1px rgba(255,255,255,.82), 1322px 356px 0 0 rgba(191,219,254,.68);
+}
+
+.ga-star-layer::before {
+  background: rgba(255,255,255,.62);
+  opacity: .9;
+  animation: gaStarDriftB 56s linear infinite;
+  box-shadow:
+    32px 312px 0 0 rgba(255,255,255,.62), 173px 128px 0 0 rgba(125,211,252,.55), 294px 287px 0 0 rgba(255,255,255,.48),
+    447px 112px 0 1px rgba(191,219,254,.5), 556px 339px 0 0 rgba(255,255,255,.58), 689px 49px 0 0 rgba(125,211,252,.55),
+    829px 222px 0 0 rgba(255,255,255,.45), 951px 19px 0 1px rgba(147,197,253,.52), 1068px 317px 0 0 rgba(255,255,255,.55),
+    1214px 248px 0 0 rgba(125,211,252,.48), 70px 564px 0 0 rgba(255,255,255,.56), 194px 457px 0 1px rgba(191,219,254,.5),
+    331px 604px 0 0 rgba(255,255,255,.44), 508px 462px 0 0 rgba(125,211,252,.54), 657px 583px 0 0 rgba(255,255,255,.58),
+    845px 628px 0 1px rgba(147,197,253,.42), 1041px 511px 0 0 rgba(255,255,255,.5), 1290px 592px 0 0 rgba(125,211,252,.5);
+}
+
+.ga-star-layer::after {
+  background: rgba(255,255,255,.34);
+  opacity: .82;
+  filter: drop-shadow(0 0 6px rgba(125,211,252,.72));
+  animation: gaStarTwinkle 4.8s ease-in-out infinite alternate;
+  box-shadow:
+    149px 68px 0 2px rgba(255,255,255,.34), 391px 192px 0 1px rgba(56,189,248,.32), 641px 272px 0 2px rgba(255,255,255,.26),
+    818px 134px 0 1px rgba(125,211,252,.34), 1134px 171px 0 2px rgba(255,255,255,.3), 125px 513px 0 1px rgba(56,189,248,.26),
+    465px 551px 0 2px rgba(255,255,255,.28), 724px 433px 0 1px rgba(125,211,252,.28), 996px 606px 0 2px rgba(255,255,255,.24),
+    1182px 486px 0 1px rgba(56,189,248,.28);
+}
+
+.ga-planet-wrap {
+  position: absolute;
+  width: min(46vw, 560px);
+  aspect-ratio: 760 / 460;
+  left: 2%;
+  bottom: 6%;
+  filter: drop-shadow(0 0 38px rgba(96,165,250,.2));
+  animation: gaSaturnFloat 9s ease-in-out infinite;
+}
+
+.ga-saturn-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.ga-bluehaven-image {
+  position: absolute;
+  top: clamp(28px, 7vh, 72px);
+  right: clamp(28px, 7vw, 96px);
+  width: clamp(112px, 14vw, 190px);
+  height: auto;
+  opacity: .86;
+  filter: drop-shadow(0 0 30px rgba(96,165,250,.32));
+  animation: gaBluehavenFloat 10s ease-in-out infinite;
+}
+
+.ga-ring-back,
+.ga-ring-front {
+  position: absolute;
+  left: 4px;
+  top: 91px;
+  width: 330px;
+  height: 78px;
+  border-radius: 50%;
+  transform: rotate(-13deg);
+}
+
+.ga-ring-back {
+  border: 9px solid rgba(191,219,254,.42);
+  border-left-color: rgba(56,189,248,.14);
+  border-right-color: rgba(56,189,248,.72);
+  box-shadow: 0 0 30px rgba(96,165,250,.2);
+}
+
+.ga-ring-front {
+  border: 9px solid rgba(219,234,254,.72);
+  border-left-color: rgba(56,189,248,.25);
+  border-right-color: rgba(147,197,253,.9);
+  clip-path: inset(0 0 45% 0);
+  filter: drop-shadow(0 0 12px rgba(147,197,253,.24));
+}
+
+.ga-ring-back::before,
+.ga-ring-front::before {
+  content: "";
+  position: absolute;
+  inset: -14px -24px;
+  border-radius: 50%;
+  background: conic-gradient(from var(--ga-sweep, 0deg), transparent 0 22%, rgba(255,255,255,.34) 28%, rgba(56,189,248,.34) 34%, transparent 42% 100%);
+  animation: gaOrbitalSweep 4.8s linear infinite;
+}
+
+.ga-ring-back::after {
+  content: "";
+  position: absolute;
+  inset: -18px -28px;
+  border: 1px solid rgba(147,197,253,.22);
+  border-radius: 50%;
+}
+
+.ga-planet {
+  position: absolute;
+  width: 250px;
+  height: 250px;
+  left: 45px;
+  top: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 30%, #bae6fd, #2563eb 46%, #020617 74%);
+  box-shadow: 0 0 90px rgba(34,211,238,.22);
+  opacity: .92;
+}
+
+.ga-planet-shadow {
+  position: absolute;
+  width: 250px;
+  height: 250px;
+  left: 45px;
+  top: 0;
+  border-radius: 50%;
+  background: linear-gradient(115deg, transparent 0 44%, rgba(2,6,23,.38) 60%, rgba(2,6,23,.72) 100%);
+}
+
+.ga-ring-copy {
+  position: absolute;
+  left: 0;
+  top: 43px;
+  width: 344px;
+  height: 158px;
+  z-index: 4;
+  transform: rotate(-13deg);
+  overflow: visible;
+  filter: drop-shadow(0 0 8px rgba(96,165,250,.75)) drop-shadow(0 1px 1px rgba(0,0,0,.8));
+}
+
+.ga-ring-copy text {
+  font-family: "BankGothic Md BT", "Eurostile", "Orbitron", "Segoe UI", sans-serif;
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: 4px;
+  paint-order: stroke fill;
+  stroke: rgba(2,6,23,.95);
+  stroke-width: 2.3px;
+  animation: gaMetallicPulse 4.8s ease-in-out infinite;
+}
+
+.ga-ship {
+  display: none;
+  position: absolute;
+  width: 180px;
+  height: 64px;
+  left: 18%;
+  top: 18%;
+  border-radius: 50% 10px 50% 10px;
+  background: linear-gradient(90deg, #475569, #cbd5e1, #22d3ee);
+  transform: rotate(-18deg);
+  opacity: .62;
+  filter: drop-shadow(0 0 24px rgba(56,189,248,.32));
+  animation: gaShipFloat 8s ease-in-out infinite;
+}
+
+.ga-headline,
+.ga-command-headline {
+  position: absolute;
+  top: 52%;
+  z-index: 3;
+  color: #f8fafc;
+  font-size: 56px;
+  line-height: .95;
+  font-family: "Orbitron", "Segoe UI", system-ui, sans-serif;
+  font-weight: 900;
+  letter-spacing: .03em;
+  text-shadow: 0 0 44px rgba(59,130,246,.28);
+  animation: gaHeadlineRise 7s ease-in-out infinite;
+}
+
+.ga-headline {
+  left: 8%;
+  text-align: center;
+}
+
+.ga-command-headline {
+  right: 7%;
+  text-align: center;
+  color: rgba(248,250,252,.9);
+  text-shadow: 0 0 44px rgba(14,165,233,.26), 0 10px 30px rgba(0,0,0,.38);
+  animation-delay: -2.2s;
+}
+
+.auth-card {
+  z-index: 5;
+  max-width: 390px;
+  margin-left: 0;
+  padding: 28px;
+  border-radius: 12px;
+  background: linear-gradient(180deg, rgba(17,24,39,.56), rgba(8,13,26,.68));
+  border: 1px solid rgba(125, 178, 255, .38);
+  box-shadow: 0 24px 80px rgba(0,0,0,.34), 0 0 70px rgba(37,99,235,.13);
+  backdrop-filter: blur(10px) saturate(1.18);
+}
+
+.auth-card::before {
+  content: "COMMAND ACCESS";
+  display: block;
+  margin-bottom: 16px;
+  color: var(--gold);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .24em;
+  text-align: center;
+}
+
+.auth-page[data-ga-auth-mode="register"] .auth-card::before {
+  content: "JOIN THE GALAXY";
+}
+
+.auth-logo {
+  width: 210px;
+  height: 160px;
+  margin: -10px auto 8px;
+  color: transparent;
+  background: url("/assets/galogo3.png") center / contain no-repeat;
+  filter: drop-shadow(0 0 24px rgba(96,165,250,.24));
+}
+
+.auth-title {
+  display: none;
+}
+
+.auth-sub {
+  max-width: 280px;
+  margin: 0 auto 22px;
+  color: #9fb3d1;
+  text-align: center;
+  font-family: "Orbitron", "Segoe UI", system-ui, sans-serif;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: .035em;
+}
+
+.auth-card label {
+  color: #b8c7dd;
+  font-weight: 800;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+
+.auth-card input {
+  min-height: 44px;
+  background: rgba(6,11,24,.74);
+  border-color: rgba(132,187,255,.34);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.05), 0 10px 26px rgba(0,0,0,.12);
+}
+
+.auth-card input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(6,182,212,.12), inset 0 1px 0 rgba(255,255,255,.04);
+}
+
+.auth-card .btn-primary {
+  min-height: 46px;
+  margin-top: 10px !important;
+  background: linear-gradient(135deg, #2563eb, #0891b2);
+  box-shadow: 0 14px 30px rgba(37,99,235,.26);
+  font-weight: 800;
+  letter-spacing: .04em;
+}
+
+.auth-card .btn-primary:hover:not(:disabled) {
+  background: linear-gradient(135deg, #1d4ed8, #0e7490);
+}
+
+.auth-link {
+  padding-top: 18px;
+  border-top: 1px solid rgba(96,165,250,.16);
+}
+
+.auth-link a {
+  font-weight: 700;
+}
+
+@property --ga-sweep {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@keyframes gaOrbitalSweep { from { --ga-sweep: 0deg; } to { --ga-sweep: 360deg; } }
+@keyframes gaMetallicPulse { 0%, 100% { opacity: .86; } 50% { opacity: 1; } }
+@keyframes gaHeadlineRise { 0%, 100% { transform: translateY(-50%); opacity: .94; } 50% { transform: translateY(calc(-50% - 18px)); opacity: 1; } }
+@keyframes gaShipFloat { 0%, 100% { transform: rotate(-18deg) translateY(0); } 50% { transform: rotate(-18deg) translateY(-10px); } }
+@keyframes gaSaturnFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+@keyframes gaBluehavenFloat { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(10px) scale(1.025); } }
+@keyframes gaCarrierDrift { 0%, 100% { transform: rotate(12deg) scaleX(-1) translateY(0); } 50% { transform: rotate(12deg) scaleX(-1) translateY(-10px); } }
+@keyframes gaDreadnaughtDrift { 0%, 100% { transform: scaleX(-1) rotate(-60deg) translateY(0); } 50% { transform: scaleX(-1) rotate(-60deg) translateY(12px); } }
+@keyframes gaLaserPulse { 0%, 18%, 100% { opacity: 0; transform: rotate(var(--ga-laser-angle)) scaleX(.15); } 24%, 35% { opacity: .88; transform: rotate(var(--ga-laser-angle)) scaleX(1); } 46% { opacity: 0; transform: rotate(var(--ga-laser-angle)) scaleX(.65); } }
+@keyframes gaDroneLaunch { 0% { opacity: 0; transform: translate3d(0,0,0) scale(.55); } 12% { opacity: .95; } 72% { opacity: .9; transform: translate3d(clamp(420px, 46vw, 760px), clamp(245px, 30vh, 380px), 0) scale(1); } 100% { opacity: 0; transform: translate3d(clamp(470px, 52vw, 850px), clamp(280px, 34vh, 430px), 0) scale(.45); } }
+@keyframes gaStarDriftA { from { transform: translate3d(0,0,0); } to { transform: translate3d(-34px,22px,0); } }
+@keyframes gaStarDriftB { from { transform: translate3d(0,0,0); } to { transform: translate3d(42px,-28px,0); } }
+@keyframes gaStarTwinkle { from { opacity: .58; } to { opacity: .96; } }
+
+@media (max-width: 900px) {
+  .auth-page {
+    justify-content: center;
+    padding: 22px;
+  }
+
+  .ga-headline,
+  .ga-command-headline,
+  .ga-ship,
+  .ga-battle-layer,
+  .ga-bluehaven-image,
+  .ga-planet-wrap {
+    display: none;
+  }
+
+  .auth-card {
+    max-width: 390px;
+    width: 100%;
+    margin-left: 0;
+    padding: 26px 22px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-page *,
+  .auth-page *::before,
+  .auth-page *::after {
+    animation-duration: .001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .001ms !important;
+  }
+}
