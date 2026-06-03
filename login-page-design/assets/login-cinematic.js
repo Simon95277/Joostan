@@ -1,5 +1,16 @@
 (() => {
+  const ensureCinematicStyles = () => {
+    if (document.querySelector('link[href*="login-cinematic.css"]')) return;
+
+    const link = document.createElement("link");
+    link.rel = "stylesheet";
+    link.href = "/assets/login-cinematic.css";
+    document.head.appendChild(link);
+  };
+
   const enhanceLogin = () => {
+    ensureCinematicStyles();
+
     const page = document.querySelector(".auth-page");
     if (!page) return;
     page.dataset.gaAuthMode = window.location.pathname.includes("register") ? "register" : "login";

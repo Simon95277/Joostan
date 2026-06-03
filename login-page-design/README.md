@@ -27,6 +27,8 @@ The CSS and JS expect these public paths:
 <script defer src="/assets/login-cinematic.js"></script>
 ```
 
+Important: the CSS must be loaded for the scene to be positioned. If the JS runs without `login-cinematic.css`, the injected images fall back into normal document flow and the register page can become thousands of pixels tall/wide. The JS includes a fallback that appends `/assets/login-cinematic.css` if no matching stylesheet link is present, but the preferred integration is still to include the stylesheet explicitly.
+
 The page needs an existing `.auth-page` wrapper and `.auth-card` login form, matching the current Galactic Ascent frontend classes.
 
 If the production app uses a different asset pipeline, keep the same relative public URLs or update the paths in:
