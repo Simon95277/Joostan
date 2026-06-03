@@ -382,6 +382,10 @@
   text-align: center;
 }
 
+.auth-page[data-ga-auth-mode="register"] .auth-card::before {
+  content: "JOIN THE GALAXY";
+}
+
 .auth-logo {
   width: 210px;
   height: 160px;

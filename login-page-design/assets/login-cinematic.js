@@ -2,6 +2,8 @@
   const enhanceLogin = () => {
     const page = document.querySelector(".auth-page");
     if (!page) return;
+    page.dataset.gaAuthMode = window.location.pathname.includes("register") ? "register" : "login";
+
     const existingScene = page.querySelector(".ga-scene");
     if (existingScene && existingScene.querySelector(".ga-carrier-image") && existingScene.querySelector(".ga-dreadnaught-image")) return;
     existingScene?.remove();
